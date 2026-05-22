@@ -5,12 +5,12 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, Query
 from pydantic import BaseModel, Field
-from langchain_chroma import Chroma
 
 from config import load_env_file
-from agents.rag import build_rag_agent
-from memory.embeddings import get_embeddings_backend
+from agents.rag import build_rag_agent, load_vector_store
 from memory.vectorstore import CHROMA_DIR, COLLECTION_NAME
+
+
 
 
 load_env_file()
@@ -36,18 +36,9 @@ class ChatResponse(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def load_vector_store() -> Chroma:
-    embeddings = get_embeddings_backend()
-    return Chroma(
-        collection_name=COLLECTION_NAME,
-        persist_directory=str(CHROMA_DIR),
-        embedding_function=embeddings,
-    )
-
-
-@lru_cache(maxsize=1)
 def load_rag_agent():
     return build_rag_agent()
+
 
 
 @app.get("/health")

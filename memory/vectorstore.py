@@ -1,5 +1,6 @@
 from hashlib import sha1
 import json
+import os
 from pathlib import Path
 
 import chromadb
@@ -7,7 +8,17 @@ from langchain_core.documents import Document
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-CHROMA_DIR = PROJECT_ROOT / "chroma_db"
+
+# On Vercel, use /tmp since the project filesystem is read-only during execution
+# Locally, use the project's chroma_db directory
+if os.getenv("VERCEL_ENV") or os.getenv("VERCEL"):
+    CHROMA_DIR = Path("/tmp/chroma_db")
+else:
+    CHROMA_DIR = PROJECT_ROOT / "chroma_db"
+
+# Ensure the directory exists
+CHROMA_DIR.mkdir(parents=True, exist_ok=True)
+
 COLLECTION_NAME = "pdf_corpus"
 EMBEDDING_MODEL = "text-embedding-3-small"
 REQUIRED_METADATA_KEYS = {
